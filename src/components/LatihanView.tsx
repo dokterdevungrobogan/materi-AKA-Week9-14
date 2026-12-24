@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -23,6 +23,8 @@ interface LatihanViewProps {
   onResetQuestion: (questionId: string) => void;
 }
 
+type QuestionFilter = 'all' | 'uas' | 'unsolved';
+
 export const LatihanView: React.FC<LatihanViewProps> = ({
   module,
   progress,
@@ -30,23 +32,45 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
   onMarkCompleted,
   onResetQuestion,
 }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeQuestionId, setActiveQuestionId] = useState<string>(module.questions[0]?.id ?? '');
+  const [filter, setFilter] = useState<QuestionFilter>('all');
   const [evaluations, setEvaluations] = useState<Record<string, QuestionEvaluation | null>>({});
   const [showKeyMap, setShowKeyMap] = useState<Record<string, boolean>>({});
 
-  // Reset active question index when switching modules
   useEffect(() => {
-    setActiveIndex(0);
-  }, [module.id]);
+    setActiveQuestionId(module.questions[0]?.id ?? '');
+    setFilter('all');
+  }, [module.id, module.questions]);
 
-  const question = module.questions[activeIndex] ?? module.questions[0];
-  const currentAnswers = progress.answers[question.id] ?? {};
-  const currentEval = evaluations[question.id] ?? null;
-  const isKeyVisible = Boolean(showKeyMap[question.id]);
+  const uasCount = useMemo(
+    () => module.questions.filter((q) => q.sourceTag.toLowerCase().includes('uas')).length,
+    [module.questions]
+  );
 
   const solvedCount = module.questions.filter((q) => progress.completed[q.id]).length;
   const totalCount = module.questions.length;
+  const unsolvedCount = totalCount - solvedCount;
   const progressPct = totalCount > 0 ? Math.round((solvedCount / totalCount) * 100) : 0;
+
+  const visibleQuestions = useMemo(() => {
+    if (filter === 'uas') {
+      return module.questions.filter((q) => q.sourceTag.toLowerCase().includes('uas'));
+    }
+    if (filter === 'unsolved') {
+      return module.questions.filter((q) => !progress.completed[q.id]);
+    }
+    return module.questions;
+  }, [filter, module.questions, progress.completed]);
+
+  const activeIndex = Math.max(
+    0,
+    module.questions.findIndex((q) => q.id === activeQuestionId)
+  );
+  const question = module.questions[activeIndex] ?? module.questions[0];
+
+  const currentAnswers = progress.answers[question.id] ?? {};
+  const currentEval = evaluations[question.id] ?? null;
+  const isKeyVisible = Boolean(showKeyMap[question.id]);
 
   const handleCheck = () => {
     const result = evaluateQuestion(question, currentAnswers);
@@ -66,15 +90,21 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
     setShowKeyMap((prev) => ({ ...prev, [question.id]: !prev[question.id] }));
   };
 
+  const handleSelectQuestion = (id: string) => {
+    setActiveQuestionId(id);
+  };
+
   const difficultyStyles: Record<string, string> = {
     Dasar: 'border-[#4D7C5A]/30 bg-[#4D7C5A]/10 text-[#4D7C5A]',
     Menengah: 'border-[#8B5E3C]/30 bg-[#F2ECE1] text-[#6F4E37]',
     Lanjutan: 'border-[#A94442]/30 bg-[#A94442]/10 text-[#A94442]',
   };
 
+  const paddedNumber = String(question.number).padStart(2, '0');
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pb-16 pt-6 sm:px-6">
-      {/* Top Progress + Pill Selector */}
+      {/* Top Progress + Filter + 20-Question Pill Grid */}
       <section className="rounded-2xl border border-[#DFD3C3] bg-white p-4 shadow-[0_2px_12px_rgba(111,78,55,0.04)] sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -96,40 +126,76 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
           />
         </div>
 
-        {/* Pill Selector */}
-        <div
-          className="mt-4 flex gap-2 overflow-x-auto pb-1"
-          role="tablist"
-          aria-label="Pilih nomor soal"
-        >
-          {module.questions.map((q, idx) => {
-            const isActive = idx === activeIndex;
-            const isDone = Boolean(progress.completed[q.id]);
-            return (
+        {/* Quick Filter Bar */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: `Semua (${totalCount})` },
+                { id: 'uas', label: `Referensi UAS (${uasCount})` },
+                { id: 'unsolved', label: `Belum Selesai (${unsolvedCount})` },
+              ] as { id: QuestionFilter; label: string }[]
+            ).map((tab) => (
               <button
-                key={q.id}
+                key={tab.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveIndex(idx)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition ${
-                  isActive
-                    ? 'border-[#6F4E37] bg-[#6F4E37] text-[#FAF8F3] shadow-sm'
-                    : isDone
-                    ? 'border-[#4D7C5A]/40 bg-[#4D7C5A]/10 text-[#4D7C5A] hover:bg-[#4D7C5A]/15'
-                    : 'border-[#DFD3C3] bg-[#FAF8F3] text-[#57534E] hover:border-[#A67B5B] hover:text-[#1C1917]'
+                onClick={() => setFilter(tab.id)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                  filter === tab.id
+                    ? 'bg-[#1C1917] text-[#FAF8F3]'
+                    : 'bg-[#F2ECE1] text-[#6F4E37] hover:bg-[#E7DCCB]'
                 }`}
               >
-                {isDone && (
-                  <Check
-                    className={`h-3.5 w-3.5 ${isActive ? 'text-[#FAF8F3]' : 'text-[#4D7C5A]'}`}
-                  />
-                )}
-                <span>Soal {q.number}</span>
+                {tab.label}
               </button>
-            );
-          })}
+            ))}
+          </div>
+          <span className="text-[11px] text-[#78716C]">
+            Klik nomor soal untuk lompat cepat
+          </span>
         </div>
+
+        {/* Wrapped Pill Selector */}
+        {visibleQuestions.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-[#4D7C5A]/30 bg-[#4D7C5A]/10 px-3.5 py-2 text-xs font-medium text-[#4D7C5A]">
+            Semua soal pada filter ini sudah selesai dikerjakan!
+          </p>
+        ) : (
+          <div
+            className="mt-3 flex flex-wrap gap-1.5"
+            role="tablist"
+            aria-label="Pilih nomor soal"
+          >
+            {visibleQuestions.map((q) => {
+              const isActive = q.id === question.id;
+              const isDone = Boolean(progress.completed[q.id]);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectQuestion(q.id)}
+                  title={`Soal ${q.number}: ${q.title}`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-xs font-semibold transition ${
+                    isActive
+                      ? 'border-[#6F4E37] bg-[#6F4E37] text-[#FAF8F3] shadow-sm'
+                      : isDone
+                      ? 'border-[#4D7C5A]/40 bg-[#4D7C5A]/10 text-[#4D7C5A] hover:bg-[#4D7C5A]/15'
+                      : 'border-[#DFD3C3] bg-[#FAF8F3] text-[#57534E] hover:border-[#A67B5B] hover:text-[#1C1917]'
+                  }`}
+                >
+                  {isDone && (
+                    <Check
+                      className={`h-3 w-3 ${isActive ? 'text-[#FAF8F3]' : 'text-[#4D7C5A]'}`}
+                    />
+                  )}
+                  <span>Soal {q.number}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Active Question Card */}
@@ -138,7 +204,7 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-lg bg-[#1C1917] px-2.5 py-1 font-mono text-[11px] font-bold text-[#FAF8F3]">
-              SOAL 0{question.number}
+              SOAL {paddedNumber}
             </span>
             <span className="rounded-lg border border-[#DFD3C3] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-semibold text-[#6F4E37]">
               {question.typeLabel}
@@ -177,12 +243,12 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
 
         {/* Structured Input Form */}
         <div className="mt-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8B5E3C]">
               Lembar Jawaban Interaktif
             </h3>
             <span className="text-[11px] text-[#78716C]">
-              Toleran spasi, tanda kali (*), &amp; urutan akar
+              Toleran spasi, tanda kali (*), urutan akar, &amp; Big-O/Theta
             </span>
           </div>
 
@@ -449,7 +515,10 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
         <button
           type="button"
           disabled={activeIndex === 0}
-          onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+          onClick={() => {
+            const prev = module.questions[activeIndex - 1];
+            if (prev) handleSelectQuestion(prev.id);
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] transition hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -457,13 +526,16 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
         </button>
 
         <span className="font-mono text-xs text-[#78716C]">
-          {activeIndex + 1} / {totalCount}
+          Soal {activeIndex + 1} / {totalCount}
         </span>
 
         <button
           type="button"
           disabled={activeIndex === totalCount - 1}
-          onClick={() => setActiveIndex((i) => Math.min(totalCount - 1, i + 1))}
+          onClick={() => {
+            const next = module.questions[activeIndex + 1];
+            if (next) handleSelectQuestion(next.id);
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD3C3] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] transition hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span>Soal Berikutnya</span>

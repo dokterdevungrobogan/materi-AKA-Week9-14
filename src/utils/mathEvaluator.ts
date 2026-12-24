@@ -52,7 +52,7 @@ export function normalizeMathAscii(raw: string): string {
   s = s.replace(/\blog_2\b/gi, 'log2');
   s = s.replace(/\blog_3\b/gi, 'log3');
   s = s.replace(/\blog_5\b/gi, 'log5');
-  s = s.replace(/3\s*log\s*\(?n\)?/gi, 'log3(n)');
+  s = s.replace(/(?<![0-9^])\b3log\s*\(?n\)?/gi, 'log3(n)');
   s = s.replace(/\blg\b/gi, 'log2');
   s = s.replace(/\b(log2|log3|log5|log|ln|sqrt)\s+([a-zA-Z0-9]+)\b/gi, '$1($2)');
 
@@ -321,10 +321,14 @@ function normalizeBigO(raw: string): string {
     else break;
   }
 
-  // Canonicalize n^(log2 3) variants BEFORE stripping general log2(n)
+  // Canonicalize n^(log2 3) and n^(log3 2) / 2^(log3 n) variants BEFORE stripping general log(n)
   s = s.replace(/n\^\(?log2\(?3\)?\)?/g, 'n^log2(3)');
   s = s.replace(/n\^\(?log_?2\s*3\)?/g, 'n^log2(3)');
   s = s.replace(/n\^1\.58\d*/g, 'n^log2(3)');
+  s = s.replace(/n\^\(?log3\(?2\)?\)?/g, 'n^log3(2)');
+  s = s.replace(/n\^\(?log_?3\s*2\)?/g, 'n^log3(2)');
+  s = s.replace(/2\^\(?log3\(?n\)?\)?/g, 'n^log3(2)');
+  s = s.replace(/n\^0\.63\d*/g, 'n^log3(2)');
 
   s = s
     .replace(/log_?2\s*\(?n\)?/g, 'logn')
