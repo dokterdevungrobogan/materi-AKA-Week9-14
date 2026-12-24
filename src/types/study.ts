@@ -1,4 +1,4 @@
-export type ModuleId = 'pertemuan-9' | 'pertemuan-10';
+export type ModuleId = 'clo-3' | 'clo-4';
 export type BoardTab = 'materi' | 'latihan';
 
 export type DiagramId =
@@ -7,7 +7,8 @@ export type DiagramId =
   | 'binrec-halving'
   | 'recursion-tree-divide'
   | 'characteristic-flow'
-  | 'non-homogen-change-var';
+  | 'non-homogen-change-var'
+  | 'master-theorem-cases';
 
 export interface DerivationStep {
   label?: string;
@@ -61,12 +62,14 @@ export type EvaluatorKind =
   | 'constant-pair'
   | 'algebra-n'
   | 'algebra-k'
-  | 'substitution-var';
+  | 'substitution-var'
+  | 'number';
 
 export interface QuestionField {
   id: string;
   label: string;
   stepTag?: string;
+  rubricPoints?: number;
   placeholder: string;
   helperText?: string;
   evaluator: EvaluatorKind;
@@ -86,7 +89,7 @@ export interface PracticeQuestion {
   number: number;
   title: string;
   sourceTag: string;
-  typeLabel: 'Analisis 5 Langkah' | 'Guided Solver';
+  typeLabel: 'Analisis UAS' | 'Guided Solver' | 'Drill Teorema Master';
   difficulty: 'Dasar' | 'Menengah' | 'Lanjutan';
   prompt: string;
   pseudocode?: string;
@@ -104,6 +107,7 @@ export interface PracticeQuestion {
 export interface ModuleDefinition {
   id: ModuleId;
   code: string;
+  weekBadge: string;
   boardTitle: string;
   title: string;
   shortDescription: string;

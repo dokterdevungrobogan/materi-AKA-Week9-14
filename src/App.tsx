@@ -6,7 +6,7 @@ import { StickyPillHeader } from './components/StickyPillHeader';
 import { getModuleById, MODULES } from './data/modules';
 import { BoardTab, ModuleId, PersistedProgress } from './types/study';
 
-const STORAGE_KEY = 'aka-board-progress-v1';
+const STORAGE_KEY = 'aka-board-progress-v2';
 
 const DEFAULT_PROGRESS: PersistedProgress = {
   answers: {},

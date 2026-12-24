@@ -1,9 +1,9 @@
-import { ModuleDefinition, ModuleId } from '../types/study';
-import { pertemuan9Data } from './pertemuan9Data';
-import { pertemuan10Data } from './pertemuan10Data';
+import type { ModuleDefinition, ModuleId } from '../types/study';
+import { clo3Data } from './clo3Data';
+import { clo4Data } from './clo4Data';
 
-export const MODULES: ModuleDefinition[] = [pertemuan9Data, pertemuan10Data];
+export const MODULES: ModuleDefinition[] = [clo3Data, clo4Data];
 
 export function getModuleById(id: ModuleId): ModuleDefinition {
-  return MODULES.find((m) => m.id === id) ?? pertemuan9Data;
+  return MODULES.find((m) => m.id === id) ?? clo3Data;
 }

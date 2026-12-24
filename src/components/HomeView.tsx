@@ -68,9 +68,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         <Sigma className="h-5 w-5" />
                       )}
                     </div>
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B5E3C]">
-                      {mod.code}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-md bg-[#F2ECE1] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6F4E37]">
+                        {mod.weekBadge}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B5E3C]">
+                        {mod.code}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Title & Summary */}

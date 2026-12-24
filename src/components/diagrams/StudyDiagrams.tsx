@@ -19,6 +19,8 @@ export const StudyDiagram: React.FC<StudyDiagramProps> = ({ id }) => {
       return <CharacteristicFlowDiagram />;
     case 'non-homogen-change-var':
       return <NonHomogenChangeVarDiagram />;
+    case 'master-theorem-cases':
+      return <MasterTheoremCasesDiagram />;
     default:
       return null;
   }
@@ -585,6 +587,124 @@ const NonHomogenChangeVarDiagram: React.FC = () => {
                   markerEnd="url(#arrow-cv)"
                 />
               )}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
+
+const MasterTheoremCasesDiagram: React.FC = () => {
+  const cases = [
+    {
+      cond: 'a < b^d',
+      label: 'KASUS 1 • KERJA AKAR DOMINAN',
+      result: 'T(n) ∈ Θ(n^d)',
+      example: 'Contoh: 2T(n/2) + n² → Θ(n²)',
+      fill: '#FFFFFF',
+      stroke: '#DFD3C3',
+      dark: false,
+    },
+    {
+      cond: 'a = b^d',
+      label: 'KASUS 2 • SEIMBANG PER LEVEL',
+      result: 'T(n) ∈ Θ(n^d log n)',
+      example: 'Contoh: 4T(n/2) + n² → Θ(n² log n)',
+      fill: '#6F4E37',
+      stroke: '#6F4E37',
+      dark: true,
+    },
+    {
+      cond: 'a > b^d',
+      label: 'KASUS 3 • DAUN REKURSI DOMINAN',
+      result: 'T(n) ∈ Θ(n^(log_b a))',
+      example: 'Contoh: 3T(n/2) + n → Θ(n^(log₂ 3))',
+      fill: '#4D7C5A',
+      stroke: '#4D7C5A',
+      dark: true,
+    },
+  ];
+
+  return (
+    <div className="rounded-xl border border-[#DFD3C3] bg-[#FAF8F3] p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8B5E3C]">
+          Peta 3 Kasus • Teorema Master untuk T(n) = aT(n/b) + Θ(n^d)
+        </span>
+        <span className="font-mono text-[10px] text-[#78716C]">Bandingkan a vs b^d</span>
+      </div>
+      <svg
+        viewBox="0 0 780 154"
+        className="h-auto w-full"
+        role="img"
+        aria-label="Diagram 3 kasus Teorema Master berdasarkan perbandingan nilai a dan b pangkat d"
+      >
+        {cases.map((c, i) => {
+          const x = 12 + i * 258;
+          return (
+            <g key={c.cond}>
+              <rect
+                x={x}
+                y={12}
+                width={242}
+                height={130}
+                rx={14}
+                fill={c.fill}
+                stroke={c.stroke}
+                strokeWidth={1.6}
+              />
+              <text
+                x={x + 121}
+                y={36}
+                textAnchor="middle"
+                fontSize="10"
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fill={c.dark ? '#EBDCC8' : '#8B5E3C'}
+              >
+                {c.label}
+              </text>
+              <rect
+                x={x + 71}
+                y={48}
+                width={100}
+                height={26}
+                rx={8}
+                fill={c.dark ? 'rgba(255,255,255,0.16)' : '#F2ECE1'}
+              />
+              <text
+                x={x + 121}
+                y={65}
+                textAnchor="middle"
+                fontSize="13"
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fill={c.dark ? '#FFFFFF' : '#1C1917'}
+              >
+                {c.cond}
+              </text>
+              <text
+                x={x + 121}
+                y={99}
+                textAnchor="middle"
+                fontSize="13"
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fill={c.dark ? '#FFFFFF' : '#6F4E37'}
+              >
+                {c.result}
+              </text>
+              <text
+                x={x + 121}
+                y={124}
+                textAnchor="middle"
+                fontSize="10.5"
+                fontFamily="JetBrains Mono, monospace"
+                fill={c.dark ? '#E6F2E9' : '#78716C'}
+              >
+                {c.example}
+              </text>
             </g>
           );
         })}

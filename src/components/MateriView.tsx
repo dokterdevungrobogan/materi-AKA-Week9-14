@@ -18,7 +18,7 @@ export const MateriView: React.FC<MateriViewProps> = ({ module, onStartPractice 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C3] bg-[#F2ECE1] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6F4E37]">
             <BookMarked className="h-3.5 w-3.5" />
-            {module.code} • CII2C2
+            {module.code} • {module.weekBadge} • CII2C2
           </span>
           <span className="font-mono text-[11px] text-[#78716C]">{module.slideReference}</span>
         </div>

@@ -206,7 +206,7 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor={`${question.id}-${field.id}`}
-                      className="flex items-center gap-2 text-sm font-semibold text-[#1C1917]"
+                      className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#1C1917]"
                     >
                       {field.stepTag && (
                         <span className="rounded-md bg-[#F2ECE1] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#6F4E37]">
@@ -214,6 +214,11 @@ export const LatihanView: React.FC<LatihanViewProps> = ({
                         </span>
                       )}
                       <span>{field.label}</span>
+                      {field.rubricPoints !== undefined && (
+                        <span className="rounded-md border border-[#DFD3C3] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8B5E3C]">
+                          {field.rubricPoints} poin
+                        </span>
+                      )}
                     </label>
 
                     {evalItem && (
